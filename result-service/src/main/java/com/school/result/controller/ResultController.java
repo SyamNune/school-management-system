@@ -2,6 +2,7 @@ package com.school.result.controller;
 
 import com.school.result.entity.Result;
 import com.school.result.service.ResultService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,7 +21,7 @@ public class ResultController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Result create(@RequestBody Result result) {
+    public Result create(@Valid @RequestBody Result result) {
         return service.create(result);
     }
 

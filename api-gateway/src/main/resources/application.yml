@@ -38,6 +38,13 @@ spring:
           filters:
             - JwtGatewayFilter
 
+        - id: report-service
+          uri: lb://REPORT-SERVICE
+          predicates:
+            - Path=/api/reports/**
+          filters:
+            - JwtGatewayFilter
+
 eureka:
   client:
     service-url:

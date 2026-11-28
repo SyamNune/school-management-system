@@ -1,0 +1,151 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: school-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-Syam$$305}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD:-Syam$$305}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - school-net
+
+  eureka-server:
+    build: ./eureka-server
+    container_name: school-eureka-server
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8761/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - school-net
+
+  auth-service:
+    build: ./auth-service
+    container_name: school-auth-service
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:-Syam$$305}
+      EUREKA_SERVER_URL: http://eureka-server:8761/eureka/
+    ports:
+      - "8083:8083"
+    networks:
+      - school-net
+
+  student-service:
+    build: ./student-service
+    container_name: school-student-service
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:-Syam$$305}
+      EUREKA_SERVER_URL: http://eureka-server:8761/eureka/
+    ports:
+      - "8081:8081"
+    networks:
+      - school-net
+
+  attendance-service:
+    build: ./attendance-service
+    container_name: school-attendance-service
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:-Syam$$305}
+      EUREKA_SERVER_URL: http://eureka-server:8761/eureka/
+    ports:
+      - "8082:8082"
+    networks:
+      - school-net
+
+  result-service:
+    build: ./result-service
+    container_name: school-result-service
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:-Syam$$305}
+      EUREKA_SERVER_URL: http://eureka-server:8761/eureka/
+    ports:
+      - "8084:8084"
+    networks:
+      - school-net
+
+  report-service:
+    build: ./report-service
+    container_name: school-report-service
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:-Syam$$305}
+      EUREKA_SERVER_URL: http://eureka-server:8761/eureka/
+    ports:
+      - "8085:8085"
+    networks:
+      - school-net
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: school-api-gateway
+    depends_on:
+      - eureka-server
+      - auth-service
+      - student-service
+      - attendance-service
+      - result-service
+      - report-service
+    environment:
+      EUREKA_SERVER_URL: http://eureka-server:8761/eureka/
+    ports:
+      - "8080:8080"
+    networks:
+      - school-net
+
+volumes:
+  mysql_data:
+
+networks:
+  school-net:
+    driver: bridge

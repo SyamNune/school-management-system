@@ -3,6 +3,7 @@ package com.school.result.service;
 import com.school.result.client.StudentClient;
 import com.school.result.entity.Result;
 import com.school.result.repository.ResultRepository;
+import feign.FeignException;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -27,7 +28,7 @@ public class ResultService {
         // Verify student existence using OpenFeign
         try {
             studentClient.getStudent(result.getStudentId());
-        } catch (Exception e) {
+        } catch (FeignException.NotFound e) {
             throw new RuntimeException("Student with ID " + result.getStudentId() + " not found");
         }
 

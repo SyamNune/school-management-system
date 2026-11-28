@@ -1,6 +1,10 @@
 package com.school.result.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 @Entity
 @Table(name = "results")
@@ -10,19 +14,44 @@ public class Result {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long resultId;
 
+    @NotNull(message = "Student ID cannot be null")
     @Column(nullable = false)
     private Long studentId;
 
+    @NotBlank(message = "Subject cannot be blank")
+    @Column(nullable = false)
     private String subject;
+
+    @NotBlank(message = "Exam type cannot be blank (e.g. MIDTERM, FINAL)")
+    @Column(nullable = false)
     private String examType;
+
+    @NotNull(message = "Marks obtained cannot be null")
+    @DecimalMin(value = "0.0", message = "Marks obtained must be at least 0.0")
+    @Column(nullable = false)
     private Double marks;
+
+    @NotNull(message = "Max marks cannot be null")
+    @Positive(message = "Max marks must be greater than zero")
+    @Column(nullable = false)
     private Double maxMarks;
+
     private String grade;
     private String academicYear;
     private String semester;
     private String remarks;
 
     public Result() {
+    }
+
+    public Result(Long studentId, String subject, String examType, Double marks, Double maxMarks, String academicYear, String semester) {
+        this.studentId = studentId;
+        this.subject = subject;
+        this.examType = examType;
+        this.marks = marks;
+        this.maxMarks = maxMarks;
+        this.academicYear = academicYear;
+        this.semester = semester;
     }
 
     public Long getResultId() {

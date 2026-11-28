@@ -3,6 +3,7 @@ package com.school.attendance.service;
 import com.school.attendance.client.StudentClient;
 import com.school.attendance.entity.Attendance;
 import com.school.attendance.repository.AttendanceRepository;
+import feign.FeignException;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -27,7 +28,7 @@ public class AttendanceService {
         // Verify that student exists via OpenFeign call
         try {
             studentClient.getStudent(attendance.getStudentId());
-        } catch (Exception e) {
+        } catch (FeignException.NotFound e) {
             throw new RuntimeException("Student with ID " + attendance.getStudentId() + " not found");
         }
 

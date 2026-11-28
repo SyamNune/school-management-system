@@ -2,6 +2,7 @@ package com.school.attendance.controller;
 
 import com.school.attendance.entity.Attendance;
 import com.school.attendance.service.AttendanceService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,7 +21,7 @@ public class AttendanceController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Attendance create(@RequestBody Attendance attendance) {
+    public Attendance create(@Valid @RequestBody Attendance attendance) {
         return service.create(attendance);
     }
 

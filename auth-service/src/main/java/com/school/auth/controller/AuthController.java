@@ -2,6 +2,8 @@ package com.school.auth.controller;
 
 import com.school.auth.entity.User;
 import com.school.auth.service.AuthService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -15,7 +17,8 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public User register(@RequestBody User user) {
+    @ResponseStatus(HttpStatus.CREATED)
+    public User register(@Valid @RequestBody User user) {
         return service.register(user);
     }
 
