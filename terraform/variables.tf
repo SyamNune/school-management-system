@@ -11,7 +11,7 @@ variable "instance_type" {
 }
 
 variable "key_name" {
-  description = "EC2 SSH key pair name"
+  description = "Optional EC2 SSH key pair name"
   type        = string
-  default     = "school-ms-key"
+  default     = ""
 }

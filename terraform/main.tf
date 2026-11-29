@@ -119,7 +119,7 @@ resource "aws_instance" "school_app_host" {
   instance_type          = var.instance_type
   subnet_id              = aws_subnet.public_subnet.id
   vpc_security_group_ids = [aws_security_group.school_sg.id]
-  key_name               = var.key_name
+  key_name               = var.key_name != "" ? var.key_name : null
 
   user_data = <<-EOF
               #!/bin/bash

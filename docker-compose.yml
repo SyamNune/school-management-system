@@ -21,24 +21,26 @@ services:
   eureka-server:
     build: ./eureka-server
     container_name: school-eureka-server
+    restart: unless-stopped
     ports:
       - "8761:8761"
     healthcheck:
       test: ["CMD-SHELL", "wget -q --spider http://localhost:8761/actuator/health || exit 1"]
       interval: 15s
       timeout: 5s
-      retries: 5
+      retries: 8
     networks:
       - school-net
 
   auth-service:
     build: ./auth-service
     container_name: school-auth-service
+    restart: on-failure
     depends_on:
       mysql:
         condition: service_healthy
       eureka-server:
-        condition: service_started
+        condition: service_healthy
     environment:
       DB_HOST: mysql
       DB_PORT: 3306
@@ -53,11 +55,12 @@ services:
   student-service:
     build: ./student-service
     container_name: school-student-service
+    restart: on-failure
     depends_on:
       mysql:
         condition: service_healthy
       eureka-server:
-        condition: service_started
+        condition: service_healthy
     environment:
       DB_HOST: mysql
       DB_PORT: 3306
@@ -72,11 +75,12 @@ services:
   attendance-service:
     build: ./attendance-service
     container_name: school-attendance-service
+    restart: on-failure
     depends_on:
       mysql:
         condition: service_healthy
       eureka-server:
-        condition: service_started
+        condition: service_healthy
     environment:
       DB_HOST: mysql
       DB_PORT: 3306
@@ -91,11 +95,12 @@ services:
   result-service:
     build: ./result-service
     container_name: school-result-service
+    restart: on-failure
     depends_on:
       mysql:
         condition: service_healthy
       eureka-server:
-        condition: service_started
+        condition: service_healthy
     environment:
       DB_HOST: mysql
       DB_PORT: 3306
@@ -110,11 +115,12 @@ services:
   report-service:
     build: ./report-service
     container_name: school-report-service
+    restart: on-failure
     depends_on:
       mysql:
         condition: service_healthy
       eureka-server:
-        condition: service_started
+        condition: service_healthy
     environment:
       DB_HOST: mysql
       DB_PORT: 3306
@@ -129,13 +135,20 @@ services:
   api-gateway:
     build: ./api-gateway
     container_name: school-api-gateway
+    restart: on-failure
     depends_on:
-      - eureka-server
-      - auth-service
-      - student-service
-      - attendance-service
-      - result-service
-      - report-service
+      eureka-server:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+      student-service:
+        condition: service_started
+      attendance-service:
+        condition: service_started
+      result-service:
+        condition: service_started
+      report-service:
+        condition: service_started
     environment:
       EUREKA_SERVER_URL: http://eureka-server:8761/eureka/
     ports:
